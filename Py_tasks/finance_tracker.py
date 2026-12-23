@@ -4,7 +4,7 @@ from datetime import date
 DB_NAME = "finance.db"
 
 def connect():
-    """Open the database and make the table exists."""
+    """Open the database and make sure the table exists."""
     conn = sqlite3.connect(DB_NAME)
     conn.execute(
         """CREATE TABLE IF NOT EXISTS Transactions (
@@ -14,7 +14,7 @@ def connect():
     -- 'income' or 'expense'
         category TEXT NOT NULL,
         amount REAL NOT NULL,
-        description TEXT,
+        description TEXT
         )  
         """
     )
@@ -26,7 +26,7 @@ def ask_amount(prompt):
     while True:
         try:
             amount = float(input(prompt))
-            if amount < 0:
+            if amount <= 0:
                 print("Amount must be greater than zero.")
             else:
                 return amount
@@ -54,7 +54,7 @@ def ask_date(prompt):
             print("Use the format YYYY-MM-DD, e.g 2022-01-31.")
 
 #------- CREATE -------
-def ask_transaction(conn):
+def add_transaction(conn):
     print("\n-- Add a transaction --")
     t_type = ask_type("Type (income or expense): ")
     category = input("Category: ").strip() or "General"
@@ -63,7 +63,7 @@ def ask_transaction(conn):
     t_date = ask_date("Enter date: ")
 
     conn.execute(
-        "INSERT INTO transactions (date, type_t, category, amount, description) "
+        "INSERT INTO transactions (date, type, category, amount, description) "
         "VALUES (?, ?, ?, ?, ?)",
         (t_date, t_type, category, amount, description),
     )
@@ -73,7 +73,7 @@ def ask_transaction(conn):
 #------- READ -------
 def view_transactions(conn):
     print("\n-- All transactions --")
-    rows = conn.execute("SELECT id, date, type_t, category, amount, description"
+    rows = conn.execute("SELECT id, date, type, category, amount, description"
                         " FROM transactions ORDER BY date DESC, id DESC").fetchall()
     if not rows:
         print("No records saved.")
@@ -212,7 +212,7 @@ def main():
     conn.close()
 
 
-if __name__ == "_main_":
+if __name__ == "__main__":
     main()
 
 
